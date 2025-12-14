@@ -98,6 +98,38 @@ opacity: 0; pointer-events: none; transition: opacity .2s;
   font-size: 40px;
   z-index: 999999 !important; /* чтобы перекрывать всё */
 }
+
+#speedScore, #speedTimer {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 10px;
+  text-align: center;
+}
+
+#speedBtn {
+  width: 160px;
+  height: 160px;
+  font-size: 60px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #ff9800, #ffc107);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+#speedBtn:active {
+  transform: scale(0.9);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+}
+
+#speedMessage {
+  font-size: 22px;
+  font-weight: bold;
+  color: #ff5722;
+  margin-top: 15px;
+  text-align: center;
+}
 </style>  
 </head>  
 <body>  <!-- Splash -->  <div id="splash">  
@@ -113,11 +145,19 @@ opacity: 0; pointer-events: none; transition: opacity .2s;
       <div class="app-icon" id="app7">🎬</div>
       <div class="app-icon" id="app8">📷</div>
       <div class="app-icon" id="app9">✉️</div>
-      <div class="app-icon" id="app10">🐸</div>
     </div>  
   </div>    <div class="app-icon" id="app4">🎵</div>  
   <div class="app-icon" id="app5">🛒</div>  
   <div class="app-icon" id="app6">⚙️</div>  
+  <div class="folder" id="gamesFolder">📁
+  <div class="folder-content">
+    <div class="app-icon" id="appSnake">🐍</div>
+    <div class="app-icon" id="app10">🐸</div>
+    <div class="app-icon" id="appSpeed">⚡</div>
+    <div class="app-icon" id="app11">🍎</div>
+    <!-- сюда можно добавлять новые игры -->
+  </div>
+</div>
   
   
   
@@ -281,7 +321,324 @@ setInterval(()=>{
 }, 3000); // каждые 3 секунды счастье падает
 
 updateMood();</script>
+<!-- Snake Game Window -->
+<div class="window supercard" id="winSnake">
+  <div class="win-header">
+    Змейка 🐍
+    <div class="close-btn">×</div>
+  </div>
+  <div style="padding:20px; text-align:center; position:relative;">
+    <canvas id="snakeCanvas" width="300" height="300" style="background:#111; border-radius:12px;"></canvas>
+    <!-- Mobile controls -->
+    <div id="snakeControls" style="display:flex; justify-content:center; gap:15px; margin-top:15px; user-select:none;">
+      <button class="snakeBtn" data-dir="up" style="font-size:28px; padding:20px 25px;">⬆️</button>
+    </div>
+    <div style="display:flex; justify-content:center; gap:15px; margin-top:10px;">
+      <button class="snakeBtn" data-dir="left" style="font-size:28px; padding:20px 25px;">⬅️</button>
+      <button class="snakeBtn" data-dir="down" style="font-size:28px; padding:20px 25px;">⬇️</button>
+      <button class="snakeBtn" data-dir="right" style="font-size:28px; padding:20px 25px;">➡️</button>
+    </div>
+    <div style="margin-top:10px; font-size:18px; color:white;">Очки: <span id="snakeScore">0</span></div>
+  </div>
+</div>
 
+<!-- Snake Game Window -->
+<div class="window supercard" id="winSnake">
+  <div class="win-header">
+    Змейка 🐍
+    <div class="close-btn">×</div>
+  </div>
+  <div style="padding:20px; text-align:center; position:relative;">
+    <canvas id="snakeCanvas" width="300" height="300" style="background:#111; border-radius:12px;"></canvas>
+    <!-- Mobile controls -->
+    <div id="snakeControls" style="
+      display:flex; justify-content:center; gap:15px; margin-top:15px;
+      user-select:none;
+    ">
+      <button class="snakeBtn" data-dir="up" style="font-size:28px; padding:15px 20px;">⬆️</button>
+    </div>
+    <div style="display:flex; justify-content:center; gap:15px; margin-top:10px;">
+      <button class="snakeBtn" data-dir="left" style="font-size:28px; padding:15px 20px;">⬅️</button>
+      <button class="snakeBtn" data-dir="down" style="font-size:28px; padding:15px 20px;">⬇️</button>
+      <button class="snakeBtn" data-dir="right" style="font-size:28px; padding:15px 20px;">➡️</button>
+    </div>
+    <div style="margin-top:10px; font-size:18px; color:white;">Очки: <span id="snakeScore">0</span></div>
+  </div>
+</div>
+
+<!-- Speed Test Game -->
+<div class="window supercard" id="winSpeed">
+  <div class="win-header">
+    Проверь свою скорость
+    <div class="close-btn">×</div>
+  </div>
+  <div style="padding:20px; text-align:center;">
+    <div id="speedScore" style="font-size:32px; margin-bottom:20px;">Очки: 0</div>
+    <div id="speedTimer" style="font-size:28px; margin-bottom:20px;">Время: 10</div>
+    <button id="speedBtn" style="
+      width: 180px; height: 180px; font-size:50px;
+      border-radius:50%; background: #ff5722; color:#fff; border:none; cursor:pointer;
+    ">Нажми</button>
+    <div id="speedMessage" style="margin-top:20px; font-size:22px;"></div>
+  </div>
+</div>
+<script>let score = 0;
+let timeLeft = 10;
+let interval;
+let cooldown = false; // флаг кулдауна
+
+const speedBtn = document.getElementById("speedBtn");
+const speedScore = document.getElementById("speedScore");
+const speedTimer = document.getElementById("speedTimer");
+const speedMessage = document.getElementById("speedMessage");
+
+function startGame() {
+  score = 0;
+  timeLeft = 10;
+  cooldown = false;
+
+  speedScore.textContent = "Очки: 0";
+  speedTimer.textContent = "Время: 10";
+  speedMessage.textContent = "";
+
+  interval = setInterval(() => {
+    timeLeft--;
+    speedTimer.textContent = "Время: " + timeLeft;
+    if (timeLeft <= 0) {
+      clearInterval(interval);
+      speedMessage.textContent = "Время вышло! Конец игры.";
+      speedBtn.disabled = true; // блокируем кнопку
+    }
+  }, 1000);
+
+  speedBtn.disabled = false; // активируем кнопку
+}
+
+speedBtn.addEventListener("click", () => {
+  if (timeLeft === 10 && score === 0) startGame(); // запускаем таймер при первом клике
+
+  if (cooldown) return; // если кулдаун активен — игнорируем клик
+
+  score++;
+  speedScore.textContent = "Очки: " + score;
+
+  cooldown = true; // включаем кулдаун
+  speedBtn.style.opacity = 0.6; // визуальная подсказка кулдауна
+  setTimeout(() => {
+    cooldown = false;
+    speedBtn.style.opacity = 1; // кнопка снова активна
+  }, 200); // 0.5 секунды
+});
+</script>
+<script>
+(function(){
+  const canvas = document.getElementById("snakeCanvas");
+  const ctx = canvas.getContext("2d");
+  const scoreEl = document.getElementById("snakeScore");
+  const size = 15;
+  let snake = [{x: 7, y:7}];
+  let dir = {x:0, y:0};
+  let food = {};
+  let score = 0;
+  let gameInterval;
+
+  function spawnFood() {
+    food = {
+      x: Math.floor(Math.random()* (canvas.width/size)),
+      y: Math.floor(Math.random()* (canvas.height/size))
+    };
+  }
+
+  function resetGame() {
+    snake = [{x:7,y:7}];
+    dir = {x:0,y:0};
+    score = 0;
+    scoreEl.textContent = score;
+    spawnFood();
+    clearInterval(gameInterval);
+    gameInterval = setInterval(gameLoop, 200); // <-- медленнее (200ms вместо 100ms)
+  }
+
+  function gameLoop(){
+    const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+
+    // collisions
+    if(head.x < 0 || head.y < 0 || head.x >= canvas.width/size || head.y >= canvas.height/size || snake.some(s => s.x === head.x && s.y === head.y)){
+      resetGame();
+      return;
+    }
+
+    snake.unshift(head);
+
+    if(head.x === food.x && head.y === food.y){
+      score++;
+      scoreEl.textContent = score;
+      spawnFood();
+    } else {
+      snake.pop();
+    }
+
+    // draw
+    ctx.fillStyle = "#111";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "lime";
+    snake.forEach(s => ctx.fillRect(s.x*size, s.y*size, size-1, size-1));
+    ctx.fillStyle = "red";
+    ctx.fillRect(food.x*size, food.y*size, size-1, size-1);
+  }
+
+  // Keyboard control
+  window.addEventListener("keydown", e => {
+    switch(e.key){
+      case "ArrowUp": if(dir.y===0) dir={x:0,y:-1}; break;
+      case "ArrowDown": if(dir.y===0) dir={x:0,y:1}; break;
+      case "ArrowLeft": if(dir.x===0) dir={x:-1,y:0}; break;
+      case "ArrowRight": if(dir.x===0) dir={x:1,y:0}; break;
+    }
+  });
+
+  // Mobile buttons
+  document.querySelectorAll(".snakeBtn").forEach(btn=>{
+    btn.addEventListener("touchstart", e=>{
+      e.preventDefault();
+      const d = btn.dataset.dir;
+      switch(d){
+        case "up": if(dir.y===0) dir={x:0,y:-1}; break;
+        case "down": if(dir.y===0) dir={x:0,y:1}; break;
+        case "left": if(dir.x===0) dir={x:-1,y:0}; break;
+        case "right": if(dir.x===0) dir={x:1,y:0}; break;
+      }
+    });
+    btn.addEventListener("mousedown", e=>{
+      e.preventDefault();
+      const d = btn.dataset.dir;
+      switch(d){
+        case "up": if(dir.y===0) dir={x:0,y:-1}; break;
+        case "down": if(dir.y===0) dir={x:0,y:1}; break;
+        case "left": if(dir.x===0) dir={x:-1,y:0}; break;
+        case "right": if(dir.x===0) dir={x:1,y:0}; break;
+      }
+    });
+  });
+
+  resetGame();
+})();
+</script>
+<!-- Apple Catch Game Window -->
+<div class="window supercard" id="win11">
+  <div class="win-header">
+    Поймай яблоко 🍎
+    <div class="close-btn">×</div>
+  </div>
+  <div style="padding:20px; text-align:center; position:relative;">
+    <canvas id="appleCanvas" width="300" height="400" style="background:#111; border-radius:12px;"></canvas>
+    
+    <!-- Mobile controls -->
+    <div id="appleControls" style="display:flex; justify-content:center; gap:15px; margin-top:15px; user-select:none;">
+      <button class="appleBtn" data-dir="left" style="font-size:28px; padding:15px 20px;">⬅️</button>
+      <button class="appleBtn" data-dir="right" style="font-size:28px; padding:15px 20px;">➡️</button>
+    </div>
+    <div style="margin-top:10px; font-size:18px; color:white;">Очки: <span id="appleScore">0</span></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const canvas = document.getElementById("appleCanvas");
+  const ctx = canvas.getContext("2d");
+  const scoreEl = document.getElementById("appleScore");
+
+  const basketWidth = 60;
+  const basketHeight = 20;
+  let basketX = (canvas.width - basketWidth)/2;
+
+  const appleSize = 20;
+  let apples = [];
+  let score = 0;
+
+  // Генерация яблок
+  function spawnApple() {
+    apples.push({
+      x: Math.random() * (canvas.width - appleSize),
+      y: -appleSize,
+      speed: 2 + Math.random() * 2
+    });
+  }
+
+  function resetGame() {
+    apples = [];
+    score = 0;
+    basketX = (canvas.width - basketWidth)/2;
+    scoreEl.textContent = score;
+  }
+
+  function gameLoop() {
+    // Очистка
+    ctx.fillStyle = "#111";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // Рисуем корзину
+    ctx.fillStyle = "orange";
+    ctx.fillRect(basketX, canvas.height - basketHeight - 10, basketWidth, basketHeight);
+
+    // Рисуем яблоки
+    ctx.fillStyle = "red";
+    for (let i = apples.length -1; i >=0; i--){
+      let a = apples[i];
+      a.y += a.speed;
+
+      ctx.beginPath();
+      ctx.arc(a.x + appleSize/2, a.y + appleSize/2, appleSize/2, 0, Math.PI*2);
+      ctx.fill();
+
+      // Проверка на попадание в корзину
+      if (a.y + appleSize >= canvas.height - basketHeight - 10 &&
+          a.x + appleSize > basketX && a.x < basketX + basketWidth){
+        score++;
+        scoreEl.textContent = score;
+        apples.splice(i,1);
+      }
+      // Убираем упавшие яблоки
+      else if(a.y > canvas.height){
+        apples.splice(i,1);
+      }
+    }
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  // Управление клавишами
+  window.addEventListener("keydown", e => {
+    if(e.key === "ArrowLeft") basketX -= 20;
+    if(e.key === "ArrowRight") basketX += 20;
+    // ограничение
+    basketX = Math.max(0, Math.min(canvas.width - basketWidth, basketX));
+  });
+
+  // Мобильные кнопки
+  document.querySelectorAll(".appleBtn").forEach(btn => {
+    btn.addEventListener("touchstart", e=>{
+      e.preventDefault();
+      if(btn.dataset.dir === "left") basketX -= 20;
+      if(btn.dataset.dir === "right") basketX += 20;
+      basketX = Math.max(0, Math.min(canvas.width - basketWidth, basketX));
+    });
+    btn.addEventListener("mousedown", e=>{
+      e.preventDefault();
+      if(btn.dataset.dir === "left") basketX -= 20;
+      if(btn.dataset.dir === "right") basketX += 20;
+      basketX = Math.max(0, Math.min(canvas.width - basketWidth, basketX));
+    });
+  });
+
+  // Спавн яблок каждые 1.2 секунды
+  setInterval(spawnApple, 1200);
+
+  resetGame();
+  gameLoop();
+})();
+</script>
+</script>
 <script>  
 /* ===== state and helpers ===== */  
 const splash = document.getElementById("splash");  
@@ -293,7 +650,7 @@ document.getElementById("animToggle").checked = animationsEnabled;
   
 /* system info */  
 document.getElementById("sysInfo").innerHTML = `  
-CircleOS v0.2<br>  
+CircleOS v0.3<br>  
 Браузер: ${navigator.userAgent}<br>  
 Экран: ${window.innerWidth}×${window.innerHeight}  
 `;
@@ -325,7 +682,10 @@ window.addEventListener('load', () => {
     app7: document.getElementById("win7"),
     app8: document.getElementById("win8"),
     app9: document.getElementById("win9"),
-    app10: document.getElementById("win10")
+    app10: document.getElementById("win10"),
+    appSnake: document.getElementById("winSnake"),
+    appSpeed: document.getElementById("winSpeed"),
+    app11: document.getElementById("win11")
   };  
 });  
   
